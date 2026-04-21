@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<browserconfig>
+    <msapplication>
+        <tile>
+            <square150x150logo src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Crect fill='%231e1b4b' width='150' height='150'/%3E%3Ccircle cx='75' cy='75' r='45' fill='%23fcd34d'/%3E%3Ccircle cx='55' cy='55' r='12' fill='%233b82f6'/%3E%3Ccircle cx='95' cy='65' r='10' fill='%23ef4444'/%3E%3Ccircle cx='85' cy='95' r='8' fill='%23f59e0b'/%3E%3C/svg%3E"/>
+            <TileColor>#1e1b4b</TileColor>
+        </tile>
+    </msapplication>
+</browserconfig>

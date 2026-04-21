@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Um jogo educativo interativo sobre o Sistema Solar para crianças. Aprenda sobre os planetas de forma divertida!">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Exploradores">
+    <meta name="msapplication-TileColor" content="#1e1b4b">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+    <meta name="color-scheme" content="dark">
+    <title>Exploradores do Espaço</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%231e1b4b' width='192' height='192' rx='45'/><circle cx='96' cy='96' r='60' fill='%23fcd34d'/><circle cx='72' cy='72' r='15' fill='%233b82f6'/><circle cx='120' cy='84' r='12' fill='%23ef4444'/><circle cx='108' cy='120' r='10' fill='%23f59e0b'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%231e1b4b' width='192' height='192' rx='45'/><circle cx='96' cy='96' r='60' fill='%23fcd34d'/><circle cx='72' cy='72' r='15' fill='%233b82f6'/><circle cx='120' cy='84' r='12' fill='%23ef4444'/><circle cx='108' cy='120' r='10' fill='%23f59e0b'/></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(to bottom, #0f172a, #1e1b4b);
+            color: white;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: transparent;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        @keyframes bounce-scale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15) rotate(5deg); }
+        }
+        .animate-bounce-scale { animation: bounce-scale 0.5s ease-in-out; }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .slide-in { animation: slideIn 0.3s ease-out forwards; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        .anim-orbit { animation: orbita 12s linear infinite; }
+        .anim-counter-orbit { animation: contra-orbita 12s linear infinite; }
+        
+        @keyframes orbita { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes contra-orbita { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        .btn-primary {
+            background: linear-gradient(to right, #ec4899, #8b5cf6);
+            transition: transform 0.1s, filter 0.1s;
+        }
+        .btn-primary:active { transform: scale(0.95); filter: brightness(1.2); }
+        
+        .btn-choice {
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .btn-choice:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <canvas id="starCanvas" class="stars"></canvas>
+    
+    <button id="music-btn" onclick="toggleMusic()" class="fixed top-4 right-4 z-[100] bg-slate-800 border-2 border-slate-600 text-white rounded-full p-3 shadow-lg active:scale-95 transition-all flex items-center justify-center">
+        <span class="text-xl" id="music-icon">🔇</span>
+    </button>
+
+    <div id="app" class="w-full max-w-md p-4 flex flex-col h-screen relative"></div>
+
+    <script>
+        // Registrar Service Worker para suporte offline
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado com sucesso:', registration);
+                    })
+                    .catch(error => {
+                        console.log('Erro ao registrar Service Worker:', error);
+                    });
+            }
+        }
+
+        const sunSVG = `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_15px_rgba(251,191,36,0.8)]"><circle cx="50" cy="50" r="35" fill="#fbbf24"/><circle cx="50" cy="50" r="40" fill="#fcd34d" opacity="0.4"/><path d="M50 2 L50 10 M50 90 L50 98 M2 50 L10 50 M90 50 L98 50 M16 16 L22 22 M78 78 L84 84 M16 84 L22 78 M78 16 L84 22" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></svg>`;
+        
+        const planetsData = [
+            { id: 'mercurio', name: 'Mercúrio', size: 'w-16 h-16', facts: ['Eu sou o planeta mais rápido e fico bem pertinho do Sol!', 'Em Mercúrio, um dia dura quase dois meses da Terra!', 'Eu sou o menor planeta de todo o Sistema Solar.', 'Apesar de estar perto do Sol, eu não sou o planeta mais quente!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="merc"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#merc)"><circle cx="50" cy="50" r="40" fill="#9ca3af"/><circle cx="30" cy="40" r="8" fill="#6b7280"/><circle cx="70" cy="55" r="12" fill="#6b7280"/><circle cx="50" cy="20" r="6" fill="#6b7280"/><circle cx="40" cy="70" r="5" fill="#6b7280"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
+            { id: 'venus', name: 'Vênus', size: 'w-20 h-20', facts: ['Eu sou o planeta mais quente e brilho muito no céu!', 'Em Vênus, o Sol nasce no Oeste e se põe no Leste!', 'Eu sou conhecido como o planeta irmão da Terra por causa do meu tamanho.', 'Tenho milhares de vulcões na minha superfície!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="venus"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#venus)"><circle cx="50" cy="50" r="40" fill="#f59e0b"/><path d="M 0 30 Q 25 15 50 30 T 100 30" fill="none" stroke="#d97706" stroke-width="8" opacity="0.7"/><path d="M 0 60 Q 25 45 50 60 T 100 60" fill="none" stroke="#d97706" stroke-width="8" opacity="0.7"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
+            { id: 'terra', name: 'Terra', size: 'w-24 h-24', facts: ['É aqui que nós moramos! Sou cheio de água e vida.', 'Cerca de 70% da minha superfície é coberta por oceanos!', 'Eu sou o único planeta conhecido que tem seres vivos.', 'Eu levo 365 dias para dar uma volta completa no Sol!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="earth"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#earth)"><circle cx="50" cy="50" r="40" fill="#3b82f6"/><path d="M 10 30 Q 30 10 60 30 T 70 60 Q 50 80 20 60 Z" fill="#22c55e"/><path d="M 60 70 Q 80 60 90 80 T 70 100 Z" fill="#22c55e"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3"/></svg>` },
+            { id: 'marte', name: 'Marte', size: 'w-20 h-20', facts: ['Me chamam de Planeta Vermelho. Tenho vulcões gigantes!', 'Tenho a maior montanha do Sistema Solar, o Monte Olimpo!', 'Em Marte, o pôr do sol é azul!', 'Cientistas acham que já existiu água corrente em mim há muito tempo.'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="mars"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#mars)"><circle cx="50" cy="50" r="40" fill="#ef4444"/><circle cx="35" cy="35" r="10" fill="#b91c1c" opacity="0.6"/><circle cx="70" cy="60" r="15" fill="#b91c1c" opacity="0.6"/><circle cx="45" cy="75" r="8" fill="#b91c1c" opacity="0.6"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
+            { id: 'jupiter', name: 'Júpiter', size: 'w-32 h-32', facts: ['Sou o maior de todos! Cabem mais de mil Terras dentro de mim.', 'Eu tenho uma Grande Mancha Vermelha que é uma tempestade gigante!', 'Eu giro tão rápido que meus dias duram apenas 10 horas.', 'Tenho mais de 75 luas girando ao meu redor!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="jup"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#jup)"><circle cx="50" cy="50" r="40" fill="#d97706"/><rect x="0" y="25" width="100" height="15" fill="#fcd34d" opacity="0.9"/><rect x="0" y="55" width="100" height="20" fill="#fcd34d" opacity="0.9"/><ellipse cx="65" cy="65" rx="14" ry="8" fill="#9a3412"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
+            { id: 'saturno', name: 'Saturno', size: 'w-32 h-24', facts: ['Sou famoso pelos meus lindos anéis feitos de gelo e pedra!', 'Meus anéis são gigantes, mas são muito fininhos.', 'Se houvesse uma banheira gigante o suficiente, eu flutuaria na água!', 'Sou um gigante gasoso, não tenho uma superfície sólida para pisar.'], svg: `<svg viewBox="0 0 120 100" class="w-full h-full drop-shadow-lg"><path d="M 20 50 A 40 15 0 0 1 100 50" fill="none" stroke="#fef08a" stroke-width="10" transform="rotate(-20 60 50)" opacity="0.8"/><circle cx="60" cy="50" r="28" fill="#eab308"/><circle cx="60" cy="50" r="28" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/><path d="M 20 50 A 40 15 0 0 0 100 50" fill="none" stroke="#fcd34d" stroke-width="10" transform="rotate(-20 60 50)"/></svg>` },
+            { id: 'urano', name: 'Urano', size: 'w-24 h-24', facts: ['Eu giro deitado de lado e sou muito, muito gelado!', 'Minha atmosfera é feita de metano, o que me dá essa cor azul-clara.', 'Sou conhecido como um gigante de gelo!', 'Fui o primeiro planeta a ser descoberto com a ajuda de um telescópio.'], svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg"><path d="M 60 20 A 15 40 0 0 1 60 100" fill="none" stroke="#a5f3fc" stroke-width="5" opacity="0.6"/><circle cx="60" cy="60" r="32" fill="#22d3ee"/><circle cx="60" cy="60" r="32" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3"/><path d="M 60 20 A 15 40 0 0 0 60 100" fill="none" stroke="#a5f3fc" stroke-width="5"/></svg>` },
+            { id: 'netuno', name: 'Netuno', size: 'w-24 h-24', facts: ['Sou o planeta mais distante do Sol e tenho ventos super fortes.', 'Sou um planeta azul muito escuro e gelado.', 'Eu levo 165 anos terrestres para dar apenas uma volta no Sol!', 'Minha cor azul vem do gás metano na minha atmosfera.'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="nep"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#nep)"><circle cx="50" cy="50" r="40" fill="#2563eb"/><ellipse cx="65" cy="45" rx="12" ry="7" fill="#1e3a8a"/><path d="M 0 20 Q 50 40 100 20" fill="none" stroke="#60a5fa" stroke-width="3" opacity="0.4"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3"/></svg>` }
+        ];
+
+        let score = 0;
+        let currentPlanetIndex = 0;
+        const app = document.getElementById('app');
+
+        const speechQueue = [];
+        let isSpeaking = false;
+        let currentSpokenText = '';
+
+        function stopSpeech() {
+            speechQueue.length = 0;
+            isSpeaking = false;
+            currentSpokenText = '';
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function processSpeechQueue() {
+            if (speechQueue.length === 0) {
+                isSpeaking = false;
+                currentSpokenText = '';
+                return;
+            }
+            isSpeaking = true;
+            const text = speechQueue.shift();
+            currentSpokenText = text;
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.95;
+                utterance.pitch = 1.1;
+                duckMusic(true);
+                utterance.onend = () => { duckMusic(false); processSpeechQueue(); };
+                utterance.onerror = () => { duckMusic(false); processSpeechQueue(); };
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                if (speechQueue.length > 0 && speechQueue[speechQueue.length - 1] === text) return;
+                if (isSpeaking && currentSpokenText === text && speechQueue.length === 0) return;
+                speechQueue.push(text);
+                if (!isSpeaking) processSpeechQueue();
+            }
+        }
+
+        let audioCtx, masterGain, isMusicPlaying = false, musicInterval, droneOsc, droneGain;
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = 0.15;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playSpaceNote() {
+            if (!isMusicPlaying || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            const freq = scale[Math.floor(Math.random() * scale.length)];
+            osc.frequency.value = freq * (Math.random() > 0.7 ? 2 : 1);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            const now = audioCtx.currentTime;
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.15, now + 0.5);
+            gain.gain.linearRampToValueAtTime(0, now + 2);
+            osc.start(now);
+            osc.stop(now + 2);
+        }
+
+        function startDrone() {
+            if (droneOsc) return;
+            droneOsc = audioCtx.createOscillator();
+            droneGain = audioCtx.createGain();
+            droneOsc.type = 'triangle';
+            droneOsc.frequency.value = 130.81;
+            droneGain.gain.value = 0.05;
+            droneOsc.connect(droneGain);
+            droneGain.connect(masterGain);
+            droneOsc.start();
+        }
+
+        function stopDrone() {
+            if (droneOsc) { droneOsc.stop(); droneOsc.disconnect(); droneOsc = null; }
+        }
+
+        function toggleMusic() {
+            initAudio();
+            isMusicPlaying = !isMusicPlaying;
+            const btn = document.getElementById('music-btn');
+            const icon = document.getElementById('music-icon');
+            if (isMusicPlaying) {
+                btn.classList.replace('bg-slate-800', 'bg-green-600');
+                btn.classList.replace('border-slate-600', 'border-green-400');
+                icon.innerHTML = '🎵';
+                startDrone();
+                musicInterval = setInterval(playSpaceNote, 1200);
+            } else {
+                btn.classList.replace('bg-green-600', 'bg-slate-800');
+                btn.classList.replace('border-green-400', 'border-slate-600');
+                icon.innerHTML = '🔇';
+                clearInterval(musicInterval);
+                stopDrone();
+            }
+        }
+        
+        function duckMusic(isDucking) {
+            if (!masterGain) return;
+            const now = audioCtx.currentTime;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.linearRampToValueAtTime(isDucking ? 0.05 : 0.15, now + 0.2);
+        }
+
+        function renderHome() {
+            app.innerHTML = `
+                <div class="flex-1 flex flex-col items-center justify-center space-y-8 slide-in text-center pt-10">
+                    <div class="relative w-40 h-40 animate-float mb-4 cursor-pointer" onclick="speak('${planetsData[2].name}')">${planetsData[2].svg}</div>
+                    <div>
+                        <h1 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500 mb-2 drop-shadow-lg">Sistema Solar</h1>
+                        <p class="text-lg text-blue-200 font-bold">Aventura no Espaço!</p>
+                    </div>
+                    <div class="flex flex-col space-y-4 w-full px-6 mt-8">
+                        <button onclick="speak('Vamos aprender sobre os planetas!'); renderLearnList();" class="btn-primary py-4 rounded-3xl text-2xl font-black shadow-[0_6px_0_#9d174d] text-white">📚 Aprender</button>
+                        <button onclick="speak('Hora de brincar! Qual é o planeta?'); startQuiz();" class="bg-blue-500 hover:bg-blue-400 py-4 rounded-3xl text-2xl font-black shadow-[0_6px_0_#1e3a8a] text-white transition-transform active:scale-95">🎮 Jogar</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLearnList() {
+            let html = `
+                <div class="w-full flex items-center mb-6 slide-in pt-4">
+                    <button onclick="renderHome()" class="bg-slate-700 p-3 rounded-full mr-4 active:scale-95">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    </button>
+                    <h2 class="text-3xl font-black text-yellow-300 drop-shadow-md">Conheça os Planetas</h2>
+                </div>
+                <div class="flex-1 overflow-y-auto w-full pb-10 space-y-4 pr-2">
+            `;
+            planetsData.forEach((p, index) => {
+                html += `
+                    <div onclick="showPlanetFact(${index})" class="slide-in bg-slate-800/80 p-4 rounded-3xl flex items-center space-x-4 cursor-pointer hover:bg-slate-700 transition active:scale-95 border-2 border-slate-600" style="animation-delay: ${index * 0.05}s">
+                        <div class="relative w-16 h-16 flex-shrink-0 flex justify-center items-center" onclick="event.stopPropagation(); speak('${p.name}')">${p.svg}</div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold text-white">${p.name}</h3>
+                            <p class="text-blue-300 text-sm">Toque para ver e ouvir</p>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            app.innerHTML = html;
+        }
+
+        function showPlanetFact(index) {
+            const p = planetsData[index];
+            const randomFact = p.facts[Math.floor(Math.random() * p.facts.length)];
+            speak(`${p.name}. ${randomFact}`);
+            const overlay = document.createElement('div');
+            overlay.className = 'absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm slide-in';
+            overlay.innerHTML = `
+                <div class="bg-slate-800 border-4 border-yellow-400 p-6 rounded-3xl w-full max-w-sm flex flex-col items-center text-center shadow-2xl relative">
+                    <button onclick="this.parentElement.parentElement.remove(); stopSpeech();" class="absolute top-4 right-4 bg-slate-600 rounded-full p-2 text-white z-50 active:scale-95">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                    <h2 class="text-3xl font-black text-yellow-300 mb-2">${p.name}</h2>
+                    <div class="relative w-48 h-48 flex items-center justify-center mb-4 mt-2">
+                        <div class="absolute inset-0 border-[3px] border-dashed border-slate-500 rounded-full opacity-40"></div>
+                        <div class="absolute w-16 h-16 z-10">${sunSVG}</div>
+                        <div class="absolute inset-0 anim-orbit flex items-start justify-center">
+                            <div class="${p.size} anim-counter-orbit -mt-6 drop-shadow-xl cursor-pointer" onclick="speak('${p.name}')">${p.svg}</div>
+                        </div>
+                    </div>
+                    <div class="min-h-[100px] flex items-center justify-center mb-6">
+                        <p id="fact-text" class="text-xl text-white font-bold leading-tight">${randomFact}</p>
+                    </div>
+                    <button onclick="refreshFact(${index})" class="bg-blue-500 py-3 px-6 rounded-2xl text-lg font-bold shadow-[0_4px_0_#1e3a8a] text-white active:scale-95 w-full flex items-center justify-center">
+                        🔄 Outra Curiosidade
+                    </button>
+                </div>
+            `;
+            app.appendChild(overlay);
+        }
+
+        window.refreshFact = (index) => {
+            const p = planetsData[index];
+            const factTextEl = document.getElementById('fact-text');
+            const randomFact = p.facts[Math.floor(Math.random() * p.facts.length)];
+            factTextEl.style.opacity = 0;
+            setTimeout(() => {
+                factTextEl.innerText = randomFact;
+                factTextEl.style.opacity = 1;
+                stopSpeech();
+                speak(randomFact);
+            }, 200);
+        };
+
+        function startQuiz() { score = 0; nextQuizQuestion(); }
+
+        function nextQuizQuestion() {
+            currentPlanetIndex = Math.floor(Math.random() * planetsData.length);
+            const quizType = Math.floor(Math.random() * 3);
+            if (quizType === 0) renderTypingQuiz();
+            else if (quizType === 1) renderChoiceQuiz();
+            else renderImageChoiceQuiz();
+        }
+
+        function renderQuizHeader(pergunta, showPlanet = true) {
+            speak(pergunta);
+            return `
+                <div class="w-full flex items-center justify-between mb-2 pt-4 slide-in">
+                    <button onclick="renderHome()" class="bg-slate-700 p-3 rounded-full active:scale-95">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    </button>
+                    <div class="bg-yellow-500 text-yellow-900 font-black px-4 py-2 rounded-2xl text-lg flex items-center shadow-md">⭐ <span class="ml-2">${score}</span></div>
+                </div>
+                <h2 class="text-2xl font-black text-center mb-6 px-2 flex items-center justify-center slide-in cursor-pointer active:text-yellow-300" onclick="speak('${pergunta}')">${pergunta} 🔊</h2>
+                ${showPlanet ? `
+                <div id="quiz-planet" class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-6 animate-float transition-all duration-500 slide-in flex justify-center items-center drop-shadow-2xl cursor-pointer" onclick="speak('${planetsData[currentPlanetIndex].name}')">
+                    ${planetsData[currentPlanetIndex].svg}
+                </div>
+                ` : '<div id="quiz-options-container"></div>'}
+            `;
+        }
+
+        let targetWordNormalized = "";
+        let currentTyped = "";
+        const keyboardLayout = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ç'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACKSPACE']
+        ];
+
+        function renderTypingQuiz() {
+            const p = planetsData[currentPlanetIndex];
+            targetWordNormalized = normalizeText(p.name).toUpperCase();
+            currentTyped = "";
+            const pergunta = "Escreva o nome do planeta:";
+            
+            let keyboardHtml = '<div class="w-full max-w-sm mx-auto bg-slate-900/60 backdrop-blur-md border border-indigo-500/30 p-3 sm:p-4 rounded-3xl shadow-[0_0_20px_rgba(99,102,241,0.2)] slide-in">';
+            
+            keyboardLayout.forEach(row => {
+                keyboardHtml += '<div class="flex justify-center gap-1.5 sm:gap-2 mb-2 sm:mb-2.5 last:mb-0">';
+                row.forEach(key => {
+                    if(key === 'BACKSPACE') {
+                        keyboardHtml += `<button onclick="handleKey('Backspace')" class="bg-purple-900/60 border border-purple-500/50 text-purple-200 font-bold p-2 rounded-xl shadow-[0_4px_0_rgba(168,85,247,0.4)] active:shadow-[0_0px_0_rgba(168,85,247,0.4)] active:translate-y-1 transition-all flex-1 flex justify-center items-center"><svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.828a2 2 0 00-1.414.586L3 12z"></path></svg></button>`;
+                    } else {
+                        keyboardHtml += `<button onclick="handleKey('${key}')" class="bg-indigo-900/60 border border-indigo-400/50 text-indigo-100 font-bold p-2 sm:p-3 rounded-xl shadow-[0_4px_0_rgba(129,140,248,0.4)] active:shadow-[0_0px_0_rgba(129,140,248,0.4)] active:translate-y-1 transition-all flex-1 text-center text-sm sm:text-base">${key}</button>`;
+                    }
+                });
+                keyboardHtml += '</div>';
+            });
+            keyboardHtml += '</div>';
+
+            app.innerHTML = renderQuizHeader(pergunta, true) + `
+                <div id="word-display" class="flex justify-center gap-1 sm:gap-2 mb-6 slide-in h-12 w-full px-2"></div>
+                ${keyboardHtml}
+                <div id="feedback-msg" class="mt-4 text-xl font-bold text-center min-h-[2rem]"></div>
+            `;
+            updateWordDisplay();
+        }
+
+        function handleKey(key) {
+            if (key === 'Backspace') {
+                currentTyped = currentTyped.slice(0, -1);
+            } else {
+                if (currentTyped.length < targetWordNormalized.length) currentTyped += key;
+            }
+            updateWordDisplay();
+            if (currentTyped.length === targetWordNormalized.length && key !== 'Backspace') checkVirtualTypingAnswer();
+        }
+
+        function updateWordDisplay() {
+            const displayEl = document.getElementById('word-display');
+            if(!displayEl) return;
+            let html = '';
+            for(let i=0; i<targetWordNormalized.length; i++) {
+                const char = currentTyped[i] || '';
+                html += `<div class="w-8 h-10 sm:w-10 sm:h-12 border-b-4 ${char ? 'border-blue-500' : 'border-red-400'} flex items-end justify-center pb-1 text-2xl sm:text-3xl font-bold text-white uppercase">${char}</div>`;
+            }
+            displayEl.innerHTML = html;
+        }
+
+        function checkVirtualTypingAnswer() {
+            if (currentTyped === targetWordNormalized) {
+                processAnswerResult(true);
+            } else {
+                processAnswerResult(false);
+                const wd = document.getElementById('word-display');
+                if (wd) wd.classList.add('shake');
+                setTimeout(() => { if (wd) wd.classList.remove('shake'); currentTyped = ""; updateWordDisplay(); }, 1500);
+            }
+        }
+
+        function renderChoiceQuiz() {
+            const pergunta = "Qual é este planeta?";
+            let options = [currentPlanetIndex];
+            while(options.length < 4) {
+                let r = Math.floor(Math.random() * planetsData.length);
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+            let buttonsHtml = '<div id="quiz-options" class="grid grid-cols-2 gap-4 w-full px-4 slide-in">';
+            options.forEach(optIdx => {
+                buttonsHtml += `<button onclick="checkChoiceAnswer('${planetsData[optIdx].name}')" class="btn-choice bg-slate-800 border-4 border-slate-600 py-6 rounded-2xl text-xl font-black text-white shadow-md">${planetsData[optIdx].name}</button>`;
+            });
+            buttonsHtml += '</div><div id="feedback-msg" class="mt-8 text-xl font-bold text-center min-h-[2rem]"></div>';
+            app.innerHTML = renderQuizHeader(pergunta, true) + buttonsHtml;
+        }
+
+        function renderImageChoiceQuiz() {
+            const p = planetsData[currentPlanetIndex];
+            const pergunta = `Onde está ${p.name}?`;
+            let options = [currentPlanetIndex];
+            while(options.length < 4) {
+                let r = Math.floor(Math.random() * planetsData.length);
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+            let buttonsHtml = '<div id="quiz-options" class="grid grid-cols-2 gap-4 w-full px-4 slide-in mt-4">';
+            options.forEach(optIdx => {
+                buttonsHtml += `<button onclick="checkChoiceAnswer('${planetsData[optIdx].name}')" class="btn-choice bg-slate-800/80 border-4 border-slate-600 p-4 rounded-3xl flex justify-center items-center h-32 sm:h-40 shadow-md">${planetsData[optIdx].svg}</button>`;
+            });
+            buttonsHtml += '</div><div id="feedback-msg" class="mt-4 text-xl font-bold text-center min-h-[2rem]"></div>';
+            app.innerHTML = renderQuizHeader(pergunta, false) + buttonsHtml;
+        }
+
+        function normalizeText(text) { return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+        function checkChoiceAnswer(selectedName) { processAnswerResult(selectedName === planetsData[currentPlanetIndex].name); }
+
+        function processAnswerResult(isCorrect) {
+            const feedbackEl = document.getElementById('feedback-msg');
+            const animTargetEl = document.getElementById('quiz-planet') || document.getElementById('quiz-options');
+            const p = planetsData[currentPlanetIndex];
+            if (isCorrect) {
+                score++;
+                if (animTargetEl) animTargetEl.classList.add('animate-bounce-scale');
+                feedbackEl.innerHTML = `<span class="text-green-400 bg-green-900/40 px-4 py-2 rounded-full border border-green-500">Muito bem! É ${p.name}! 🎉</span>`;
+                speak(`Parabéns! É ${p.name}!`);
+                createConfetti();
+                setTimeout(nextQuizQuestion, 2500);
+            } else {
+                if (animTargetEl) animTargetEl.classList.add('shake');
+                feedbackEl.innerHTML = `<span class="text-red-400 bg-red-900/40 px-4 py-2 rounded-full border border-red-500">Ops! Tente de novo! 🤔</span>`;
+                speak(`Ops! Tente novamente.`);
+                setTimeout(() => { if (animTargetEl) animTargetEl.classList.remove('shake'); feedbackEl.innerHTML = ''; }, 1500);
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 40; i++) {
+                const confeti = document.createElement('div');
+                confeti.style.position = 'fixed';
+                confeti.style.width = '10px'; confeti.style.height = '10px';
+                confeti.style.backgroundColor = ['#fde047', '#4ade80', '#60a5fa', '#f87171', '#c084fc'][Math.floor(Math.random() * 5)];
+                confeti.style.left = '50%'; confeti.style.top = '40%';
+                confeti.style.zIndex = '100'; confeti.style.pointerEvents = 'none';
+                const angle = Math.random() * Math.PI * 2, velocity = 80 + Math.random() * 150;
+                confeti.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(angle)*velocity}px, ${Math.sin(angle)*velocity+100}px) scale(0)`, opacity: 0 }], { duration: 1200 });
+                document.body.appendChild(confeti);
+                setTimeout(() => confeti.remove(), 1200);
+            }
+        }
+
+        function initStars() {
+            const canvas = document.getElementById('starCanvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; createStars(); }
+            function createStars() {
+                stars = [];
+                const numStars = Math.floor((canvas.width * canvas.height) / 2500);
+                for (let i = 0; i < numStars; i++) stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 1.5, opacity: Math.random(), speed: (Math.random() * 0.02) + 0.005 });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                stars.forEach(star => {
+                    star.opacity += star.speed;
+                    if (star.opacity > 1 || star.opacity < 0) star.speed = -star.speed;
+                    ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.opacity)})`; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            window.addEventListener('resize', resize);
+            resize(); draw();
+        }
+
+        window.onload = () => { registerServiceWorker(); initStars(); renderHome(); };
+    </script>
+</body>
+</html>
