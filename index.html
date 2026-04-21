@@ -13,7 +13,7 @@
     <meta name="msapplication-config" content="/browserconfig.xml">
     <meta name="color-scheme" content="dark">
     <title>Exploradores do Espaço</title>
-    <link rel="manifest" href="/manifest.json">
+    <link rel="manifest" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%231e1b4b' width='192' height='192' rx='45'/><circle cx='96' cy='96' r='60' fill='%23fcd34d'/><circle cx='72' cy='72' r='15' fill='%233b82f6'/><circle cx='120' cy='84' r='12' fill='%23ef4444'/><circle cx='108' cy='120' r='10' fill='%23f59e0b'/></svg>">
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%231e1b4b' width='192' height='192' rx='45'/><circle cx='96' cy='96' r='60' fill='%23fcd34d'/><circle cx='72' cy='72' r='15' fill='%233b82f6'/><circle cx='120' cy='84' r='12' fill='%23ef4444'/><circle cx='108' cy='120' r='10' fill='%23f59e0b'/></svg>">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -97,7 +97,7 @@
         // Registrar Service Worker para suporte offline
         function registerServiceWorker() {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/service-worker.js')
+                navigator.serviceWorker.register('https://jonathancosta.github.io/Exploradores-do-Espa-o/service-worker.js')
                     .then(registration => {
                         console.log('Service Worker registrado com sucesso:', registration);
                     })
