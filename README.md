@@ -10,7 +10,7 @@ O **Exploradores do Espaço** foi criado com o objetivo de unir tecnologia e edu
 - **Módulo Aprender:** Curiosidades narradas sobre cada planeta.
 - **Quiz Interativo:** Três modos de jogo (Escrita, Escolha de Nome e Identificação Visual).
 - **Acessibilidade:** Integração com a Web Speech API para leitura de textos.
-- **Modo Offline:** Funciona sem internet através de Service Workers.
+- **Modo Offline:** Armazena os arquivos do app em cache via Service Worker; recursos de CDN ainda dependem de conexão.
 - **Interface Gamificada:** Sistema de pontuação, animações fluidas e efeitos de confete.
 
 ## Tecnologias Utilizadas
@@ -27,6 +27,6 @@ O **Exploradores do Espaço** foi criado com o objetivo de unir tecnologia e edu
 ├── manifest.json       # Configurações de instalação do PWA
 ├── service-worker.js   # Gerenciamento de cache e funcionamento offline
 ├── browserconfig.xml   # Configurações para tiles do Windows
-├── logo.jpg            # Identidade visual do projeto
+├── logo.png            # Identidade visual do projeto
 └── favicon.ico         # Ícone de navegação
 ````
