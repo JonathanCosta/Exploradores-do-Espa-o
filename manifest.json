@@ -3,13 +3,13 @@
     "short_name": "Exploradores",
     "description": "Um jogo educativo interativo sobre o Sistema Solar para crianças. Aprenda sobre os planetas de forma divertida!",
     "id":"Exploradores-do-Espa-o",
-    "start_url":"https://jonathancosta.github.io/Exploradores-do-Espa-o/",
-    "scope":"/Exploradores-do-Espa-o/",
+    "start_url":"./",
+    "scope":"./",
     "display":"fullscreen",
     "background_color":"#0f172a",
     "theme_color":"#1e1b4b",
     "orientation":"portrait",
-    "lang":"pt",
+    "lang":"pt-BR",
     "dir":"auto",
     "categories":[
         "education"

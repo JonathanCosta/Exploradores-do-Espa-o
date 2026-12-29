@@ -2,28 +2,27 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Um jogo educativo interativo sobre o Sistema Solar para crianças. Aprenda sobre os planetas de forma divertida!">
     <title>Exploradores do Espaço</title>
     <meta name="theme-color" content="#1e1b4b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Alfabeto">
-    <link rel="apple-touch-icon" sizes="180x180" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Exploradores">
 
-    <link rel="icon" type="image/png" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/icons/ios/192.png">
-    <link rel="shortcut icon" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/icons/ios/192.png">
+    <link rel="icon" type="image/png" href="./icons/ios/192.png">
+    <link rel="shortcut icon" href="./icons/ios/192.png">
 
-    <link rel="apple-touch-icon" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/icons/ios/180.png">
-    <link rel="apple-touch-icon" sizes="152x152" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/icons/ios/152.png">
-    <link rel="apple-touch-icon" sizes="167x167" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/icons/ios/167.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/icons/ios/180.png">
+    <link rel="apple-touch-icon" href="./icons/ios/180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="./icons/ios/152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="./icons/ios/167.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/ios/180.png">
     
-    <link rel="icon" type="image/png" sizes="32x32" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
 
-    <link rel="icon" type="image/x-icon" href="https://jonathancosta.github.io/Exploradores-do-Espa-o/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <link rel="manifest" href="./manifest.json">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -97,7 +96,7 @@
 
     <canvas id="starCanvas" class="stars"></canvas>
     
-    <button id="music-btn" onclick="toggleMusic()" class="fixed top-4 right-4 z-[100] bg-slate-800 border-2 border-slate-600 text-white rounded-full p-3 shadow-lg active:scale-95 transition-all flex items-center justify-center">
+    <button id="music-btn" onclick="toggleMusic()" aria-label="Ativar música" class="fixed top-4 right-4 z-[100] bg-slate-800 border-2 border-slate-600 text-white rounded-full p-3 shadow-lg active:scale-95 transition-all flex items-center justify-center">
         <span class="text-xl" id="music-icon">🔇</span>
     </button>
 
@@ -107,7 +106,7 @@
         // Registrar Service Worker para suporte offline
         function registerServiceWorker() {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('https://jonathancosta.github.io/Exploradores-do-Espa-o/service-worker.js')
+                navigator.serviceWorker.register('./service-worker.js')
                     .then(registration => {
                         console.log('Service Worker registrado com sucesso:', registration);
                     })
@@ -124,7 +123,7 @@
             { id: 'venus', name: 'Vênus', size: 'w-20 h-20', facts: ['Eu sou o planeta mais quente e brilho muito no céu!', 'Em Vênus, o Sol nasce no Oeste e se põe no Leste!', 'Eu sou conhecido como o planeta irmão da Terra por causa do meu tamanho.', 'Tenho milhares de vulcões na minha superfície!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="venus"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#venus)"><circle cx="50" cy="50" r="40" fill="#f59e0b"/><path d="M 0 30 Q 25 15 50 30 T 100 30" fill="none" stroke="#d97706" stroke-width="8" opacity="0.7"/><path d="M 0 60 Q 25 45 50 60 T 100 60" fill="none" stroke="#d97706" stroke-width="8" opacity="0.7"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
             { id: 'terra', name: 'Terra', size: 'w-24 h-24', facts: ['É aqui que nós moramos! Sou cheio de água e vida.', 'Cerca de 70% da minha superfície é coberta por oceanos!', 'Eu sou o único planeta conhecido que tem seres vivos.', 'Eu levo 365 dias para dar uma volta completa no Sol!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="earth"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#earth)"><circle cx="50" cy="50" r="40" fill="#3b82f6"/><path d="M 10 30 Q 30 10 60 30 T 70 60 Q 50 80 20 60 Z" fill="#22c55e"/><path d="M 60 70 Q 80 60 90 80 T 70 100 Z" fill="#22c55e"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3"/></svg>` },
             { id: 'marte', name: 'Marte', size: 'w-20 h-20', facts: ['Me chamam de Planeta Vermelho. Tenho vulcões gigantes!', 'Tenho a maior montanha do Sistema Solar, o Monte Olimpo!', 'Em Marte, o pôr do sol é azul!', 'Cientistas acham que já existiu água corrente em mim há muito tempo.'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="mars"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#mars)"><circle cx="50" cy="50" r="40" fill="#ef4444"/><circle cx="35" cy="35" r="10" fill="#b91c1c" opacity="0.6"/><circle cx="70" cy="60" r="15" fill="#b91c1c" opacity="0.6"/><circle cx="45" cy="75" r="8" fill="#b91c1c" opacity="0.6"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
-            { id: 'jupiter', name: 'Júpiter', size: 'w-32 h-32', facts: ['Sou o maior de todos! Cabem mais de mil Terras dentro de mim.', 'Eu tenho uma Grande Mancha Vermelha que é uma tempestade gigante!', 'Eu giro tão rápido que meus dias duram apenas 10 horas.', 'Tenho mais de 75 luas girando ao meu redor!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="jup"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#jup)"><circle cx="50" cy="50" r="40" fill="#d97706"/><rect x="0" y="25" width="100" height="15" fill="#fcd34d" opacity="0.9"/><rect x="0" y="55" width="100" height="20" fill="#fcd34d" opacity="0.9"/><ellipse cx="65" cy="65" rx="14" ry="8" fill="#9a3412"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
+            { id: 'jupiter', name: 'Júpiter', size: 'w-32 h-32', facts: ['Sou o maior de todos! Cabem mais de mil Terras dentro de mim.', 'Eu tenho uma Grande Mancha Vermelha que é uma tempestade gigante!', 'Eu giro tão rápido que meus dias duram apenas 10 horas.', 'Tenho muitas luas conhecidas girando ao meu redor!'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="jup"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#jup)"><circle cx="50" cy="50" r="40" fill="#d97706"/><rect x="0" y="25" width="100" height="15" fill="#fcd34d" opacity="0.9"/><rect x="0" y="55" width="100" height="20" fill="#fcd34d" opacity="0.9"/><ellipse cx="65" cy="65" rx="14" ry="8" fill="#9a3412"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/></svg>` },
             { id: 'saturno', name: 'Saturno', size: 'w-32 h-24', facts: ['Sou famoso pelos meus lindos anéis feitos de gelo e pedra!', 'Meus anéis são gigantes, mas são muito fininhos.', 'Se houvesse uma banheira gigante o suficiente, eu flutuaria na água!', 'Sou um gigante gasoso, não tenho uma superfície sólida para pisar.'], svg: `<svg viewBox="0 0 120 100" class="w-full h-full drop-shadow-lg"><path d="M 20 50 A 40 15 0 0 1 100 50" fill="none" stroke="#fef08a" stroke-width="10" transform="rotate(-20 60 50)" opacity="0.8"/><circle cx="60" cy="50" r="28" fill="#eab308"/><circle cx="60" cy="50" r="28" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.2"/><path d="M 20 50 A 40 15 0 0 0 100 50" fill="none" stroke="#fcd34d" stroke-width="10" transform="rotate(-20 60 50)"/></svg>` },
             { id: 'urano', name: 'Urano', size: 'w-24 h-24', facts: ['Eu giro deitado de lado e sou muito, muito gelado!', 'Minha atmosfera é feita de metano, o que me dá essa cor azul-clara.', 'Sou conhecido como um gigante de gelo!', 'Fui o primeiro planeta a ser descoberto com a ajuda de um telescópio.'], svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-lg"><path d="M 60 20 A 15 40 0 0 1 60 100" fill="none" stroke="#a5f3fc" stroke-width="5" opacity="0.6"/><circle cx="60" cy="60" r="32" fill="#22d3ee"/><circle cx="60" cy="60" r="32" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3"/><path d="M 60 20 A 15 40 0 0 0 60 100" fill="none" stroke="#a5f3fc" stroke-width="5"/></svg>` },
             { id: 'netuno', name: 'Netuno', size: 'w-24 h-24', facts: ['Sou o planeta mais distante do Sol e tenho ventos super fortes.', 'Sou um planeta azul muito escuro e gelado.', 'Eu levo 165 anos terrestres para dar apenas uma volta no Sol!', 'Minha cor azul vem do gás metano na minha atmosfera.'], svg: `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg"><clipPath id="nep"><circle cx="50" cy="50" r="40"/></clipPath><g clip-path="url(#nep)"><circle cx="50" cy="50" r="40" fill="#2563eb"/><ellipse cx="65" cy="45" rx="12" ry="7" fill="#1e3a8a"/><path d="M 0 20 Q 50 40 100 20" fill="none" stroke="#60a5fa" stroke-width="3" opacity="0.4"/></g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3"/></svg>` }
@@ -232,12 +231,14 @@
                 btn.classList.replace('bg-slate-800', 'bg-green-600');
                 btn.classList.replace('border-slate-600', 'border-green-400');
                 icon.innerHTML = '🎵';
+                btn.setAttribute('aria-label', 'Desligar música');
                 startDrone();
                 musicInterval = setInterval(playSpaceNote, 1200);
             } else {
                 btn.classList.replace('bg-green-600', 'bg-slate-800');
                 btn.classList.replace('border-green-400', 'border-slate-600');
                 icon.innerHTML = '🔇';
+                btn.setAttribute('aria-label', 'Ativar música');
                 clearInterval(musicInterval);
                 stopDrone();
             }
@@ -251,6 +252,8 @@
         }
 
         function renderHome() {
+            cancelQuizTimers();
+            stopSpeech();
             app.innerHTML = `
                 <div class="flex-1 flex flex-col items-center justify-center space-y-8 slide-in text-center pt-10">
                     <div class="relative w-40 h-40 animate-float mb-4 cursor-pointer" onclick="speak('${planetsData[2].name}')">${planetsData[2].svg}</div>
@@ -267,9 +270,11 @@
         }
 
         function renderLearnList() {
+            cancelQuizTimers();
+            stopSpeech();
             let html = `
                 <div class="w-full flex items-center mb-6 slide-in pt-4">
-                    <button onclick="renderHome()" class="bg-slate-700 p-3 rounded-full mr-4 active:scale-95">
+                    <button onclick="renderHome()" aria-label="Voltar" class="bg-slate-700 p-3 rounded-full mr-4 active:scale-95">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     </button>
                     <h2 class="text-3xl font-black text-yellow-300 drop-shadow-md">Conheça os Planetas</h2>
@@ -299,7 +304,7 @@
             overlay.className = 'absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm slide-in';
             overlay.innerHTML = `
                 <div class="bg-slate-800 border-4 border-yellow-400 p-6 rounded-3xl w-full max-w-sm flex flex-col items-center text-center shadow-2xl relative">
-                    <button onclick="this.parentElement.parentElement.remove(); stopSpeech();" class="absolute top-4 right-4 bg-slate-600 rounded-full p-2 text-white z-50 active:scale-95">
+                    <button onclick="this.parentElement.parentElement.remove(); stopSpeech();" aria-label="Fechar" class="absolute top-4 right-4 bg-slate-600 rounded-full p-2 text-white z-50 active:scale-95">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                     <h2 class="text-3xl font-black text-yellow-300 mb-2">${p.name}</h2>
@@ -334,11 +339,45 @@
             }, 200);
         };
 
-        function startQuiz() { score = 0; nextQuizQuestion(); }
+        let quizLocked = false;
+        let pendingQuizTimeout = null;
+        let lastPlanetIndex = -1;
+        let lastQuizType = -1;
+
+        function cancelQuizTimers() {
+            if (pendingQuizTimeout) {
+                clearTimeout(pendingQuizTimeout);
+                pendingQuizTimeout = null;
+            }
+            quizLocked = false;
+        }
+
+        function startQuiz() {
+            cancelQuizTimers();
+            score = 0;
+            lastPlanetIndex = -1;
+            lastQuizType = -1;
+            nextQuizQuestion();
+        }
 
         function nextQuizQuestion() {
-            currentPlanetIndex = Math.floor(Math.random() * planetsData.length);
-            const quizType = Math.floor(Math.random() * 3);
+            let planetIndex = Math.floor(Math.random() * planetsData.length);
+            if (planetsData.length > 1) {
+                while (planetIndex === lastPlanetIndex) {
+                    planetIndex = Math.floor(Math.random() * planetsData.length);
+                }
+            }
+            let quizType = Math.floor(Math.random() * 3);
+            if (lastQuizType !== -1) {
+                while (quizType === lastQuizType) {
+                    quizType = Math.floor(Math.random() * 3);
+                }
+            }
+            currentPlanetIndex = planetIndex;
+            lastPlanetIndex = planetIndex;
+            lastQuizType = quizType;
+            quizLocked = false;
+            pendingQuizTimeout = null;
             if (quizType === 0) renderTypingQuiz();
             else if (quizType === 1) renderChoiceQuiz();
             else renderImageChoiceQuiz();
@@ -348,14 +387,14 @@
             speak(pergunta);
             return `
                 <div class="w-full flex items-center justify-between mb-2 pt-4 slide-in">
-                    <button onclick="renderHome()" class="bg-slate-700 p-3 rounded-full active:scale-95">
+                    <button onclick="renderHome()" aria-label="Voltar" class="bg-slate-700 p-3 rounded-full active:scale-95">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     </button>
                     <div class="bg-yellow-500 text-yellow-900 font-black px-4 py-2 rounded-2xl text-lg flex items-center shadow-md">⭐ <span class="ml-2">${score}</span></div>
                 </div>
                 <h2 class="text-2xl font-black text-center mb-6 px-2 flex items-center justify-center slide-in cursor-pointer active:text-yellow-300" onclick="speak('${pergunta}')">${pergunta} 🔊</h2>
                 ${showPlanet ? `
-                <div id="quiz-planet" class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-6 animate-float transition-all duration-500 slide-in flex justify-center items-center drop-shadow-2xl cursor-pointer" onclick="speak('${planetsData[currentPlanetIndex].name}')">
+                <div id="quiz-planet" class="relative w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-6 animate-float transition-all duration-500 slide-in flex justify-center items-center drop-shadow-2xl cursor-pointer" onclick="speak('${pergunta}')">
                     ${planetsData[currentPlanetIndex].svg}
                 </div>
                 ` : '<div id="quiz-options-container"></div>'}
@@ -376,7 +415,7 @@
             currentTyped = "";
             const pergunta = "Escreva o nome do planeta:";
             
-            let keyboardHtml = '<div class="w-full max-w-sm mx-auto bg-slate-900/60 backdrop-blur-md border border-indigo-500/30 p-3 sm:p-4 rounded-3xl shadow-[0_0_20px_rgba(99,102,241,0.2)] slide-in">';
+            let keyboardHtml = '<div id="quiz-keyboard" class="w-full max-w-sm mx-auto bg-slate-900/60 backdrop-blur-md border border-indigo-500/30 p-3 sm:p-4 rounded-3xl shadow-[0_0_20px_rgba(99,102,241,0.2)] slide-in">';
             
             keyboardLayout.forEach(row => {
                 keyboardHtml += '<div class="flex justify-center gap-1.5 sm:gap-2 mb-2 sm:mb-2.5 last:mb-0">';
@@ -400,6 +439,7 @@
         }
 
         function handleKey(key) {
+            if (quizLocked) return;
             if (key === 'Backspace') {
                 currentTyped = currentTyped.slice(0, -1);
             } else {
@@ -421,6 +461,7 @@
         }
 
         function checkVirtualTypingAnswer() {
+            if (quizLocked) return;
             if (currentTyped === targetWordNormalized) {
                 processAnswerResult(true);
             } else {
@@ -458,26 +499,32 @@
             options.sort(() => Math.random() - 0.5);
             let buttonsHtml = '<div id="quiz-options" class="grid grid-cols-2 gap-4 w-full px-4 slide-in mt-4">';
             options.forEach(optIdx => {
-                buttonsHtml += `<button onclick="checkChoiceAnswer('${planetsData[optIdx].name}')" class="btn-choice bg-slate-800/80 border-4 border-slate-600 p-4 rounded-3xl flex justify-center items-center h-32 sm:h-40 shadow-md">${planetsData[optIdx].svg}</button>`;
+                buttonsHtml += `<button onclick="checkChoiceAnswer('${planetsData[optIdx].name}')" aria-label="${planetsData[optIdx].name}" class="btn-choice bg-slate-800/80 border-4 border-slate-600 p-4 rounded-3xl flex justify-center items-center h-32 sm:h-40 shadow-md">${planetsData[optIdx].svg}</button>`;
             });
             buttonsHtml += '</div><div id="feedback-msg" class="mt-4 text-xl font-bold text-center min-h-[2rem]"></div>';
             app.innerHTML = renderQuizHeader(pergunta, false) + buttonsHtml;
         }
 
         function normalizeText(text) { return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
-        function checkChoiceAnswer(selectedName) { processAnswerResult(selectedName === planetsData[currentPlanetIndex].name); }
+        function checkChoiceAnswer(selectedName) {
+            if (quizLocked) return;
+            processAnswerResult(selectedName === planetsData[currentPlanetIndex].name);
+        }
 
         function processAnswerResult(isCorrect) {
+            if (quizLocked) return;
             const feedbackEl = document.getElementById('feedback-msg');
             const animTargetEl = document.getElementById('quiz-planet') || document.getElementById('quiz-options');
             const p = planetsData[currentPlanetIndex];
             if (isCorrect) {
+                quizLocked = true;
+                document.querySelectorAll('#quiz-options button, #quiz-keyboard button').forEach(btn => { btn.disabled = true; });
                 score++;
                 if (animTargetEl) animTargetEl.classList.add('animate-bounce-scale');
                 feedbackEl.innerHTML = `<span class="text-green-400 bg-green-900/40 px-4 py-2 rounded-full border border-green-500">Muito bem! É ${p.name}! 🎉</span>`;
                 speak(`Parabéns! É ${p.name}!`);
                 createConfetti();
-                setTimeout(nextQuizQuestion, 2500);
+                pendingQuizTimeout = setTimeout(nextQuizQuestion, 2500);
             } else {
                 if (animTargetEl) animTargetEl.classList.add('shake');
                 feedbackEl.innerHTML = `<span class="text-red-400 bg-red-900/40 px-4 py-2 rounded-full border border-red-500">Ops! Tente de novo! 🤔</span>`;

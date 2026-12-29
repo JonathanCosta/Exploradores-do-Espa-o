@@ -1,13 +1,15 @@
-const CACHE_NAME = 'exploradores-do-espaco-v1';
+const CACHE_NAME = 'exploradores-do-espaco-v2';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/logo.png',
-  '/robots.txt',
-  '/browserconfig.xml',
-  'https://cdn.tailwindcss.com',
-  'https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap'
+  './',
+  './index.html',
+  './manifest.json',
+  './logo.png',
+  './browserconfig.xml',
+  './favicon.ico',
+  './favicon-16x16.png',
+  './favicon-32x32.png',
+  './icons/ios/180.png',
+  './icons/ios/192.png'
 ];
 
 // Instalação do Service Worker
@@ -15,10 +17,13 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
       console.log('Cache aberto: ' + CACHE_NAME);
-      return cache.addAll(ASSETS_TO_CACHE).catch(err => {
-        console.log('Erro ao cachear assets:', err);
-        return Promise.resolve();
-      });
+      return Promise.allSettled(
+        ASSETS_TO_CACHE.map(asset =>
+          cache.add(asset).catch(err => {
+            console.log('Erro ao cachear asset:', asset, err);
+          })
+        )
+      );
     })
   );
   self.skipWaiting();
