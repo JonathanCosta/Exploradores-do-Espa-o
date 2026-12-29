@@ -1,15 +1,17 @@
-const CACHE_NAME = 'exploradores-do-espaco-v2';
+const CACHE_NAME = 'exploradores-do-espaco-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './logo.png',
-  './browserconfig.xml',
   './favicon.ico',
   './favicon-16x16.png',
   './favicon-32x32.png',
+  './icons/ios/152.png',
+  './icons/ios/167.png',
   './icons/ios/180.png',
-  './icons/ios/192.png'
+  './icons/ios/192.png',
+  './icons/android/launchericon-192x192.png',
+  './icons/android/launchericon-512x512.png'
 ];
 
 // Instalação do Service Worker

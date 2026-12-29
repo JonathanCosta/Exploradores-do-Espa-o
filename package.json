@@ -1,0 +1,9 @@
+{
+  "name": "exploradores-do-espaco",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jogo educativo offline sobre o Sistema Solar.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
